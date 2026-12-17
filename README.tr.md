@@ -1,5 +1,7 @@
 # Hubitat Spotify Connector
 
+[English](README.md)
+
 Spotify hesabınızı Hubitat Elevation'da sanal bir cihaz olarak kullanın: ne çaldığını ve nerede çaldığını görün, çalmayı kontrol edin, arama yapıp seçtiğiniz cihazda çalın.
 
 ## Özellikler
