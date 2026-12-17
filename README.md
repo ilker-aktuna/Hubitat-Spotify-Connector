@@ -1,143 +1,147 @@
 # Hubitat Spotify Connector
 
-Spotify hesabınızı Hubitat Elevation'da sanal bir cihaz olarak kullanın: ne çaldığını ve nerede çaldığını görün, çalmayı kontrol edin, arama yapıp seçtiğiniz cihazda çalın.
+[Türkçe](README.tr.md)
 
-## Özellikler
+Use your Spotify account as a virtual device on Hubitat Elevation: see what is playing and where, control playback, search, and play on the device you choose.
 
-- Durum: `playing` / `paused` / `stopped`
-- Çalan cihaz, şarkı, şarkıcı ve albüm bilgisi
+## Features
+
+- Playback state: `playing` / `paused` / `stopped`
+- Current device, track, artist and album
 - Play, pause, stop, next, previous
-- Şarkı, şarkıcı ve albüm araması (her biri en fazla 5 sonuç)
-- Arama sonucunu ve çalınacak cihazı komut sayfasından seçme
+- Search for songs, artists and albums (up to 5 of each)
+- Play a search result and select the playback device from the Commands page
 
-## Dosyalar
+## Files
 
-| Dosya | Hubitat'ta yeri |
+| File | Where it goes in Hubitat |
 |---|---|
 | `SpotifyConnectorDevice.groovy` | Drivers Code |
 | `SpotifyConnectorApp.groovy` | Apps Code |
 
-## Gereksinimler
+## Requirements
 
-- İnternete bağlı ve Hubitat hesabınıza kayıtlı bir Hubitat Elevation hub
-- **Spotify Premium** hesabı
-- Spotify Developer Dashboard erişimi
+- A Hubitat Elevation hub that is online and registered to your Hubitat account
+- A **Spotify Premium** account
+- Access to the Spotify Developer Dashboard
+
+> Some labels and log messages in the code are in Turkish. This guide quotes them as they appear on screen, with a translation.
 
 ## 1. Spotify Developer Dashboard
 
-1. https://developer.spotify.com/dashboard adresine Spotify hesabınızla girin.
-2. **Create app** butonuna basın.
-3. Formu doldurun:
-   - **App name:** örneğin `Hubitat Connector`
-   - **App description:** kısa bir açıklama
-   - **Redirect URI:** aşağıdaki adresi yazıp **Add** butonuna basın
+1. Sign in at https://developer.spotify.com/dashboard with your Spotify account.
+2. Click **Create app**.
+3. Fill in the form:
+   - **App name:** for example `Hubitat Connector`
+   - **App description:** a short description
+   - **Redirect URI:** enter the address below and click **Add**
      ```
      https://cloud.hubitat.com/oauth/stateredirect
      ```
-     Adres birebir aynı olmalı (`https`, sonunda `/` yok).
+     It must match exactly (`https`, no trailing `/`).
    - **Which API/SDKs are you planning to use?:** **Web API**
-4. Kullanım koşullarını kabul edip **Save** deyin.
-5. App'in **Settings** sayfasından **Client ID** değerini kopyalayın, **View client secret** ile **Client Secret** değerini alın.
-6. Hubitat'ta bağlayacağınız hesap app sahibinden farklıysa, **User Management** sekmesinden o kullanıcının adını ve e-postasını ekleyin.
+4. Accept the terms and click **Save**.
+5. On the app's **Settings** page, copy the **Client ID**, then click **View client secret** to get the **Client Secret**.
+6. If the account you will connect in Hubitat is not the app owner's account, add that user's name and email on the **User Management** tab.
 
-> Development Mode'da bir app en fazla 5 yetkili kullanıcıyla çalışır ve app sahibinin Premium olması gerekir.
+> In Development Mode an app works with at most 5 authorized users, and the app owner needs Premium.
 >
-> Client Secret'ı kimseyle paylaşmayın ve repo'ya eklemeyin. Kod içine yazmanız gerekmez, app ayarlarına girilir.
+> Never share your Client Secret or commit it to a repository. You do not need to put it in the code; you enter it in the app settings.
 
-## 2. Hubitat kurulumu
+## 2. Hubitat installation
 
 ### Driver
 
 1. **Drivers Code → + New Driver**
-2. `SpotifyConnectorDevice.groovy` içeriğini yapıştırın ve **Save** deyin.
+2. Paste the contents of `SpotifyConnectorDevice.groovy` and click **Save**.
 
 ### App
 
 1. **Apps Code → + New App**
-2. `SpotifyConnectorApp.groovy` içeriğini yapıştırın ve **Save** deyin.
+2. Paste the contents of `SpotifyConnectorApp.groovy` and click **Save**.
 
-### OAuth'u etkinleştirme (zorunlu)
+### Enable OAuth (required)
 
-1. App kodu editörde açıkken sağ üstteki **⋮** menüsünden **OAuth**'u seçin (eski arayüzde doğrudan **OAuth** butonu vardır).
-2. **Enable OAuth in App** deyin.
-3. Üretilen değerleri değiştirmeden **Update** ile kaydedin.
+1. With the app code open in the editor, choose **OAuth** from the **⋮** menu at the top right (older interfaces have an **OAuth** button).
+2. Click **Enable OAuth in App**.
+3. Leave the generated values as they are and click **Update**.
 
-Buradaki OAuth Client ID/Secret **Hubitat'a aittir**. App ayarlarına bunları değil, **Spotify** Dashboard'dan aldıklarınızı gireceksiniz.
+The OAuth Client ID and Secret shown here **belong to Hubitat**. Do not enter them in the app settings; use the ones from the **Spotify** Dashboard.
 
-### App'i ekleme ve Spotify'a bağlanma
+### Add the app and connect to Spotify
 
 1. **Apps → + Add User App → Spotify Connector**
-2. Spotify **Client ID** ve **Client Secret** değerlerini girin.
-3. **Spotify'a bağlan / yeniden bağlan** bağlantısına basın.
-4. Açılan Spotify sayfasında izinleri onaylayın. "Spotify bağlandı" yazısını görünce sekmeyi kapatın.
-5. App sayfasında **Done** deyin.
+2. Enter your Spotify **Client ID** and **Client Secret**.
+3. Click **Spotify'a bağlan / yeniden bağlan** (Connect / reconnect to Spotify).
+4. Approve the permissions on the Spotify page. When you see "Spotify bağlandı" (Spotify connected), close the tab.
+5. Click **Done** on the app page.
 
-**Devices** altında `Spotify` adlı cihaz otomatik oluşur.
+A device named `Spotify` is created under **Devices**.
 
-### App ayarları
+### App settings
 
-| Ayar | Açıklama |
+| Setting | Description |
 |---|---|
-| Sorgulama aralığı | Durumun kaç saniyede bir okunacağı (5–59, varsayılan 10) |
-| Varsayılan cihaz adı | Cihaz seçilmemişken ve aktif cihaz yokken kullanılır |
+| Sorgulama aralığı (polling interval) | How often the state is read, in seconds (5–59, default 10) |
+| Aktif cihaz yokken kullanılacak cihaz adı (fallback device name) | Used when no device is selected and none is active |
 
-## 3. Kullanım
+## 3. Usage
 
-### Komutlar
+### Commands
 
-| Komut | İşlev |
+| Command | Action |
 |---|---|
-| `play` | Çalar veya devam ettirir |
-| `pause` | Duraklatır |
-| `stop` | Duraklatıp şarkıyı başa sarar |
-| `nextTrack` | Sıradaki şarkı |
-| `previousTrack` | Önceki şarkı |
-| `search` | Girilen metni arar |
-| `playResult` | Seçilen sonucu (`song1`, `artist2`, `album3` gibi) çalar |
-| `selectDevice` | Çalınacak cihazı (`device1`–`device20` veya `default`) kaydeder |
-| `refresh` | Durumu ve cihaz listesini yeniler |
+| `play` | Starts or resumes playback |
+| `pause` | Pauses |
+| `stop` | Pauses and rewinds to the start of the track |
+| `nextTrack` | Next track |
+| `previousTrack` | Previous track |
+| `search` | Searches for the text you enter |
+| `playResult` | Plays a result (`song1`, `artist2`, `album3`, etc.) |
+| `selectDevice` | Saves the playback device (`device1`–`device20` or `default`) |
+| `refresh` | Updates the state and the device list |
 
-### Arayıp çalma
+### Search and play
 
-1. `search` kutusuna metni yazıp komutu çalıştırın.
-2. Sonuçlar **Current States** bölümünde `song1`–`song5`, `artist1`–`artist5`, `album1`–`album5` olarak görünür.
-3. `playResult` listesinden karşılık gelen kodu seçip çalıştırın.
+1. Type your text in the `search` box and run the command.
+2. Results appear under **Current States** as `song1`–`song5`, `artist1`–`artist5` and `album1`–`album5`.
+3. Pick the matching code in the `playResult` list and run it.
 
-Hubitat komut listeleri sabit olduğu için listede isimler yerine kodlar görünür.
+Hubitat command lists are static, so the list shows codes instead of names. A selected song starts within its album, so `nextTrack` continues with the album.
 
-### Cihaz seçme
+### Select a playback device
 
-1. Çalmak istediğiniz cihazda Spotify açık olsun ve `refresh` çalıştırın.
-2. **Current States** bölümünde `device1`–`device20` karşılıklarına bakın.
-3. `selectDevice` listesinden seçip çalıştırın. Seçim `selectedDevice` alanında görünür.
+1. Open Spotify on the device you want to use, then run `refresh`.
+2. Check which names appear in `device1`–`device20` under **Current States**.
+3. Pick one in the `selectDevice` list and run it. Your choice is shown in `selectedDevice`.
 
-Seçim siz değiştirene kadar saklanır; `play` ve `playResult` bu cihazda çalar. Seçmek tek başına çalmayı başlatmaz. Cihaz çevrimdışıysa komut çalışmaz ve log'a uyarı yazılır.
+The choice is kept until you change it, and `play` and `playResult` use that device. Selecting alone does not start playback. An unavailable device is marked `(çevrimdışı)` (offline); if it is selected, nothing plays and a warning is logged.
 
-Hiç seçim yapılmadıysa veya `default` seçildiyse Spotify'daki aktif cihaz kullanılır. Aktif cihaz yoksa app ayarındaki varsayılan cihaz, o da yoksa listedeki ilk cihaz kullanılır.
+If you have not selected a device, or you select `default`, the active Spotify device is used. If there is no active device, the fallback device from the app settings is used, and if that is not available, the first device in the list.
 
-### Attribute'lar (Rule Machine, dashboard)
+### Attributes (Rule Machine, dashboards)
 
 `transportStatus`, `playingDevice`, `trackName`, `artistName`, `albumName`, `song1`–`song5`, `artist1`–`artist5`, `album1`–`album5`, `device1`–`device20`, `selectedDevice`
 
-Bilgi yoksa değer `-` olur.
+A value of `-` means there is no information.
 
-## Sorun giderme
+## Troubleshooting
 
-| Belirti | Kontrol |
+| Symptom | What to check |
 |---|---|
-| `INVALID_CLIENT: Invalid redirect URI` | Dashboard'daki Redirect URI birebir aynı mı? |
-| App sayfasında access token hatası | App kodunda OAuth etkin mi? |
-| `403` hatası | Premium aktif mi, kullanıcı User Management'ta ekli mi? Zaten duraklatılmışken `pause` da 403 verebilir. |
-| Cihaz listede yok | Cihazda Spotify'ı açın ve `refresh` çalıştırın. |
-| `429` uyarısı | Sorgulama aralığını artırın. |
+| `INVALID_CLIENT: Invalid redirect URI` | Does the Redirect URI in the Dashboard match exactly? |
+| Access token error on the app page | Is OAuth enabled in the app code? |
+| `403` error | Is Premium active and the user added in User Management? `pause` can also return 403 when already paused. |
+| A device is missing | Open Spotify on it and run `refresh`. The `Spotify cihazları` (Spotify devices) log line shows everything Spotify returns. Devices marked `kısıtlı` (restricted) cannot be controlled and are not listed. |
+| `429` warning | Increase the polling interval. |
 
-Ayrıntılar için Hubitat **Logs** sayfasına bakın.
+See the Hubitat **Logs** page for details.
 
-## Sınırlamalar
+## Limitations
 
-- Spotify API'de gerçek bir stop komutu yoktur.
-- Durum sorgulamayla alındığı için birkaç saniye gecikebilir.
-- Bazı Spotify Connect cihazları API üzerinden kontrol edilemez ve listede görünmez.
-- Aynı ada sahip iki cihaz varsa ilki kullanılır.
+- The Spotify API has no true stop command.
+- State is polled, so it can lag by a few seconds.
+- Up to 20 devices are listed.
+- If two devices share a name, the first one is used.
 
-Bu proje Spotify veya Hubitat ile bağlantılı resmi bir ürün değildir.
+This is not an official Spotify or Hubitat product.
